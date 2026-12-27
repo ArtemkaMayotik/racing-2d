@@ -23,48 +23,75 @@ const EXPLODE_KMH = 200;
 // === ПАРАМЕТРЫ ГОНКИ ===
 const TOTAL_LAPS = 3;
 const CAR_COUNT = 8;
-let raceState = 'COUNTDOWN';
+let raceState = 'COUNTDOWN'; // COUNTDOWN | RACING | FINISHED
 let countdown = 3.2;
 let raceTime = 0;
 let finishTime = null;
 
+// Экран: 'CAR_SELECT' | 'RACE'
+let gameScreen = 'CAR_SELECT';
+
 // === РЕЕСТР МАШИН (25 моделей, 5 марок × 5) ===
 const CAR_MODELS = [
-    // BMW
-    { id: 'bmw_m3_e30', brand: 'BMW', model: 'M3 E30', year: 1986, power: 200, weight: 1200, topSpeed: 235, accel: 6.7, color: '#1e90ff' },
-    { id: 'bmw_m3_g80', brand: 'BMW', model: 'M3 G80', year: 2021, power: 510, weight: 1730, topSpeed: 290, accel: 3.9, color: '#2ecc71' },
-    { id: 'bmw_m5_e60', brand: 'BMW', model: 'M5 E60', year: 2005, power: 507, weight: 1830, topSpeed: 250, accel: 4.7, color: '#34495e' },
-    { id: 'bmw_m1', brand: 'BMW', model: 'M1', year: 1978, power: 277, weight: 1300, topSpeed: 265, accel: 5.6, color: '#e67e22' },
-    { id: 'bmw_i8', brand: 'BMW', model: 'i8', year: 2020, power: 374, weight: 1588, topSpeed: 250, accel: 4.4, color: '#9b59b6' },
+    // --- BMW ---
+    { id: 'bmw_m3_e30', brand: 'BMW', model: 'M3 E30', year: 1986, carClass: 'Классика DTM', drive: 'RWD', power: 200, weight: 1200, topSpeed: 235, accel: 6.7, color: '#1e90ff' },
+    { id: 'bmw_m3_g80', brand: 'BMW', model: 'M3 G80', year: 2021, carClass: 'Спорткар', drive: 'AWD', power: 510, weight: 1730, topSpeed: 290, accel: 3.9, color: '#2ecc71' },
+    { id: 'bmw_m5_e60', brand: 'BMW', model: 'M5 E60', year: 2005, carClass: 'Суперседан', drive: 'RWD', power: 507, weight: 1830, topSpeed: 250, accel: 4.7, color: '#34495e' },
+    { id: 'bmw_m1', brand: 'BMW', model: 'M1', year: 1978, carClass: 'Классический суперкар', drive: 'RWD', power: 277, weight: 1300, topSpeed: 265, accel: 5.6, color: '#e67e22' },
+    { id: 'bmw_i8', brand: 'BMW', model: 'i8', year: 2020, carClass: 'Гибридный спорткар', drive: 'AWD', power: 374, weight: 1588, topSpeed: 250, accel: 4.4, color: '#9b59b6' },
 
-    // Mercedes-Benz
-    { id: 'mb_300sl', brand: 'Mercedes-Benz', model: '300SL Gullwing', year: 1954, power: 215, weight: 1295, topSpeed: 260, accel: 8.8, color: '#bdc3c7' },
-    { id: 'mb_190e_evo2', brand: 'Mercedes-Benz', model: '190E 2.5-16 Evo II', year: 1990, power: 235, weight: 1340, topSpeed: 250, accel: 7.1, color: '#e74c3c' },
-    { id: 'mb_slr_mclaren', brand: 'Mercedes-Benz', model: 'SLR McLaren', year: 2005, power: 626, weight: 1768, topSpeed: 334, accel: 3.8, color: '#f39c12' },
-    { id: 'mb_amg_gt_bs', brand: 'Mercedes-Benz', model: 'AMG GT Black Series', year: 2021, power: 730, weight: 1845, topSpeed: 325, accel: 3.2, color: '#2c3e50' },
-    { id: 'mb_a45s', brand: 'Mercedes-Benz', model: 'AMG A45 S', year: 2020, power: 421, weight: 1660, topSpeed: 270, accel: 3.9, color: '#1abc9c' },
+    // --- Mercedes-Benz ---
+    { id: 'mb_300sl', brand: 'Mercedes-Benz', model: '300SL Gullwing', year: 1954, carClass: 'Легенда 50-х', drive: 'RWD', power: 215, weight: 1295, topSpeed: 260, accel: 8.8, color: '#bdc3c7' },
+    { id: 'mb_190e_evo2', brand: 'Mercedes-Benz', model: '190E 2.5-16 Evo II', year: 1990, carClass: 'Классика DTM', drive: 'RWD', power: 235, weight: 1340, topSpeed: 250, accel: 7.1, color: '#e74c3c' },
+    { id: 'mb_slr_mclaren', brand: 'Mercedes-Benz', model: 'SLR McLaren', year: 2005, carClass: 'Суперкар', drive: 'RWD', power: 626, weight: 1768, topSpeed: 334, accel: 3.8, color: '#f39c12' },
+    { id: 'mb_amg_gt_bs', brand: 'Mercedes-Benz', model: 'AMG GT Black Series', year: 2021, carClass: 'Трек-суперкар', drive: 'RWD', power: 730, weight: 1845, topSpeed: 325, accel: 3.2, color: '#2c3e50' },
+    { id: 'mb_a45s', brand: 'Mercedes-Benz', model: 'AMG A45 S', year: 2020, carClass: 'Хот-хэтч', drive: 'AWD', power: 421, weight: 1660, topSpeed: 270, accel: 3.9, color: '#1abc9c' },
 
-    // Porsche
-    { id: 'porsche_911_turbo_930', brand: 'Porsche', model: '911 Turbo 930', year: 1975, power: 260, weight: 1140, topSpeed: 250, accel: 5.5, color: '#c0392b' },
-    { id: 'porsche_959', brand: 'Porsche', model: '959', year: 1987, power: 450, weight: 1450, topSpeed: 317, accel: 3.7, color: '#d35400' },
-    { id: 'porsche_carrera_gt', brand: 'Porsche', model: 'Carrera GT', year: 2003, power: 612, weight: 1380, topSpeed: 330, accel: 3.9, color: '#f1c40f' },
-    { id: 'porsche_911_gt3_rs_992', brand: 'Porsche', model: '911 GT3 RS 992', year: 2022, power: 525, weight: 1450, topSpeed: 296, accel: 3.2, color: '#27ae60' },
-    { id: 'porsche_taycan_turbo_s', brand: 'Porsche', model: 'Taycan Turbo S', year: 2020, power: 761, weight: 2295, topSpeed: 260, accel: 2.8, color: '#3498db' },
+    // --- Porsche ---
+    { id: 'porsche_911_turbo_930', brand: 'Porsche', model: '911 Turbo 930', year: 1975, carClass: 'Классика 70-х', drive: 'RWD', power: 260, weight: 1140, topSpeed: 250, accel: 5.5, color: '#c0392b' },
+    { id: 'porsche_959', brand: 'Porsche', model: '959', year: 1987, carClass: 'Легенда 80-х', drive: 'AWD', power: 450, weight: 1450, topSpeed: 317, accel: 3.7, color: '#d35400' },
+    { id: 'porsche_carrera_gt', brand: 'Porsche', model: 'Carrera GT', year: 2003, carClass: 'Суперкар V10', drive: 'RWD', power: 612, weight: 1380, topSpeed: 330, accel: 3.9, color: '#f1c40f' },
+    { id: 'porsche_911_gt3_rs_992', brand: 'Porsche', model: '911 GT3 RS 992', year: 2022, carClass: 'Трек-спорткар', drive: 'RWD', power: 525, weight: 1450, topSpeed: 296, accel: 3.2, color: '#27ae60' },
+    { id: 'porsche_taycan_turbo_s', brand: 'Porsche', model: 'Taycan Turbo S', year: 2020, carClass: 'Электрокар', drive: 'AWD', power: 761, weight: 2295, topSpeed: 260, accel: 2.8, color: '#3498db' },
 
-    // Audi
-    { id: 'audi_quattro_s1', brand: 'Audi', model: 'Quattro Sport S1', year: 1985, power: 476, weight: 1090, topSpeed: 240, accel: 3.1, color: '#ffffff' },
-    { id: 'audi_rs2_avant', brand: 'Audi', model: 'RS2 Avant', year: 1994, power: 315, weight: 1595, topSpeed: 262, accel: 5.4, color: '#7f8c8d' },
-    { id: 'audi_tt_rs', brand: 'Audi', model: 'TT RS', year: 2022, power: 400, weight: 1475, topSpeed: 250, accel: 3.7, color: '#2980b9' },
-    { id: 'audi_r8_v10', brand: 'Audi', model: 'R8 V10 Performance', year: 2019, power: 620, weight: 1595, topSpeed: 331, accel: 3.1, color: '#8e44ad' },
-    { id: 'audi_rs6_avant', brand: 'Audi', model: 'RS6 Avant', year: 2021, power: 600, weight: 2075, topSpeed: 280, accel: 3.6, color: '#95a5a6' },
+    // --- Audi ---
+    { id: 'audi_quattro_s1', brand: 'Audi', model: 'Quattro Sport S1', year: 1985, carClass: 'Ралли Группа B', drive: 'AWD', power: 476, weight: 1090, topSpeed: 240, accel: 3.1, color: '#ecf0f1' },
+    { id: 'audi_rs2_avant', brand: 'Audi', model: 'RS2 Avant', year: 1994, carClass: 'Спорт-универсал', drive: 'AWD', power: 315, weight: 1595, topSpeed: 262, accel: 5.4, color: '#7f8c8d' },
+    { id: 'audi_tt_rs', brand: 'Audi', model: 'TT RS', year: 2022, carClass: 'Спорткар', drive: 'AWD', power: 400, weight: 1475, topSpeed: 250, accel: 3.7, color: '#2980b9' },
+    { id: 'audi_r8_v10', brand: 'Audi', model: 'R8 V10 Performance', year: 2019, carClass: 'Суперкар V10', drive: 'AWD', power: 620, weight: 1595, topSpeed: 331, accel: 3.1, color: '#8e44ad' },
+    { id: 'audi_rs6_avant', brand: 'Audi', model: 'RS6 Avant', year: 2021, carClass: 'Супер-универсал', drive: 'AWD', power: 600, weight: 2075, topSpeed: 280, accel: 3.6, color: '#95a5a6' },
 
-    // Ford
-    { id: 'ford_mustang_boss_429', brand: 'Ford', model: 'Mustang Boss 429', year: 1970, power: 375, weight: 1755, topSpeed: 220, accel: 5.1, color: '#e67e22' },
-    { id: 'ford_sierra_rs500', brand: 'Ford', model: 'Sierra RS500 Cosworth', year: 1987, power: 224, weight: 1207, topSpeed: 248, accel: 6.2, color: '#ecf0f1' },
-    { id: 'ford_escort_rs_cosworth', brand: 'Ford', model: 'Escort RS Cosworth', year: 1992, power: 220, weight: 1275, topSpeed: 225, accel: 6.1, color: '#3498db' },
-    { id: 'ford_gt', brand: 'Ford', model: 'GT', year: 2017, power: 647, weight: 1385, topSpeed: 347, accel: 3.5, color: '#e74c3c' },
-    { id: 'ford_f150_raptor_r', brand: 'Ford', model: 'F-150 Raptor R', year: 2023, power: 700, weight: 2750, topSpeed: 183, accel: 5.5, color: '#7f8c8d' }
+    // --- Ford ---
+    { id: 'ford_mustang_boss_429', brand: 'Ford', model: 'Mustang Boss 429', year: 1970, carClass: 'Маслкар 60-х', drive: 'RWD', power: 375, weight: 1755, topSpeed: 220, accel: 5.1, color: '#e67e22' },
+    { id: 'ford_sierra_rs500', brand: 'Ford', model: 'Sierra RS500 Cosworth', year: 1987, carClass: 'Классика турнинг', drive: 'RWD', power: 224, weight: 1207, topSpeed: 248, accel: 6.2, color: '#ecf0f1' },
+    { id: 'ford_escort_rs_cosworth', brand: 'Ford', model: 'Escort RS Cosworth', year: 1992, carClass: 'Ралли 90-х', drive: 'AWD', power: 220, weight: 1275, topSpeed: 225, accel: 6.1, color: '#3498db' },
+    { id: 'ford_gt', brand: 'Ford', model: 'GT', year: 2017, carClass: 'Суперкар', drive: 'RWD', power: 647, weight: 1385, topSpeed: 347, accel: 3.5, color: '#e74c3c' },
+    { id: 'ford_f150_raptor_r', brand: 'Ford', model: 'F-150 Raptor R', year: 2023, carClass: 'Пикап-монстр', drive: 'AWD', power: 700, weight: 2750, topSpeed: 183, accel: 5.5, color: '#7f8c8d' }
 ];
+
+const BRANDS = ['BMW', 'Mercedes-Benz', 'Porsche', 'Audi', 'Ford'];
+
+// === СОСТОЯНИЕ МЕНЮ ВЫБОРА ===
+let selectedBrandIdx = 0;
+let selectedModelIdx = 0;
+let uiRects = []; // кликабельные зоны
+
+function getBrandCars(brand) {
+    return CAR_MODELS.filter(c => c.brand === brand);
+}
+
+function getSelectedCar() {
+    const brand = BRANDS[selectedBrandIdx];
+    const cars = getBrandCars(brand);
+    return cars[selectedModelIdx] || cars[0];
+}
+
+function getCarRating(car) {
+    const speedScore = Math.min(10, Math.max(1, ((car.topSpeed - 180) / (350 - 180)) * 10));
+    const accelScore = Math.min(10, Math.max(1, ((9 - car.accel) / (9 - 2.8)) * 10));
+    const powerScore = Math.min(10, Math.max(1, ((car.power - 180) / (760 - 180)) * 10));
+    return (speedScore * 0.4 + accelScore * 0.35 + powerScore * 0.25).toFixed(1);
+}
 
 // === ФУНКЦИИ ТРАССЫ ===
 function pointAt(s, offset = 0) {
@@ -294,7 +321,7 @@ const player = {
     accel: 0.16,
     turnSpeed: 0.052,
     color: '#00a2ff',
-    car: CAR_MODELS[0], // по умолчанию BMW M3 E30
+    car: CAR_MODELS[0],
     health: 100,
     dead: false,
     respawnTimer: 0,
@@ -527,7 +554,7 @@ function drawFloatTexts() {
     ctx.globalAlpha = 1;
 }
 
-// === СТАРТОВАЯ РЕШЁТКА И СБРОС ГОНКИ ===
+// === БОНУСЫ ===
 function spawnPickup(type = null) {
     const types = ['nitro', 'repair', 'shield', 'coin'];
     const chosen = type || types[Math.floor(Math.random() * types.length)];
@@ -548,6 +575,7 @@ function spawnPickup(type = null) {
     });
 }
 
+// === СБРОС ГОНКИ ===
 function resetRace() {
     raceState = 'COUNTDOWN';
     countdown = 3.2;
@@ -561,18 +589,19 @@ function resetRace() {
     screenShakeTime = 0;
     damageFlash = 0;
 
-    // Игрок на BMW M3 E30
-    player.car = CAR_MODELS[0];
+    // Применяем характеристики выбранной машины к игроку
     player.color = player.car.color;
-    player.maxSpeed = player.car.topSpeed / 45;
-    player.accel = player.car.power / 1250;
-    player.turnSpeed = 0.052;
+    player.maxSpeed = player.car.topSpeed / KMH;
+    // Ускорение зависит от отношения мощности к массе
+    const powerToWeight = player.car.power / player.car.weight;
+    player.accel = 0.11 + powerToWeight * 0.22;
+    player.turnSpeed = 0.048 + (10 - Math.min(10, player.car.weight / 300)) * 0.0015;
 
     const baseS = 90;
     const stepS = 35;
     const offsets = [-28, 28];
 
-    // Соперники: случайные машины из списка
+    // Соперники: случайные машины из списка (исключаем точное совпадение с машиной игрока, если возможно)
     aiCars = [];
     for (let i = 0; i < CAR_COUNT - 1; i++) {
         const slotS = baseS + i * stepS;
@@ -594,7 +623,6 @@ function resetRace() {
         });
     }
 
-    // Игрок на последнем слоте
     const playerS = baseS + (CAR_COUNT - 1) * stepS;
     const playerOff = offsets[(CAR_COUNT - 1) % 2];
     const sp = pointAt(playerS, playerOff);
@@ -616,9 +644,14 @@ function resetRace() {
     player.shieldTimer = 0;
     player.score = 0;
 
-    // Бонусы
     for (let i = 0; i < 12; i++) spawnPickup();
     pickupSpawnTimer = 180;
+}
+
+function startRaceWithCar(car) {
+    player.car = car;
+    resetRace();
+    gameScreen = 'RACE';
 }
 
 // === УНИЧТОЖЕНИЕ И ВОЗРОЖДЕНИЕ ===
@@ -672,15 +705,68 @@ function respawnPlayer() {
 const keys = {};
 window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) {
         e.preventDefault();
     }
+
+    if (gameScreen === 'CAR_SELECT') {
+        const brandCars = getBrandCars(BRANDS[selectedBrandIdx]);
+
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+            selectedBrandIdx = (selectedBrandIdx - 1 + BRANDS.length) % BRANDS.length;
+            selectedModelIdx = 0;
+        }
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+            selectedBrandIdx = (selectedBrandIdx + 1) % BRANDS.length;
+            selectedModelIdx = 0;
+        }
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+            selectedModelIdx = (selectedModelIdx - 1 + brandCars.length) % brandCars.length;
+        }
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+            selectedModelIdx = (selectedModelIdx + 1) % brandCars.length;
+        }
+        if (e.code === 'Enter' || e.code === 'Space') {
+            startRaceWithCar(getSelectedCar());
+        }
+        return;
+    }
+
+    // В гонке
     if (e.code === 'KeyR') {
         resetRace();
     }
+    if (e.code === 'KeyM' || e.code === 'Escape') {
+        gameScreen = 'CAR_SELECT';
+    }
 });
+
 window.addEventListener('keyup', (e) => {
     keys[e.code] = false;
+});
+
+// === МЫШЬ В МЕНЮ ===
+canvas.addEventListener('click', (e) => {
+    if (gameScreen !== 'CAR_SELECT') return;
+
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (WIDTH / rect.width);
+    const my = (e.clientY - rect.top) * (HEIGHT / rect.height);
+
+    for (const zone of uiRects) {
+        if (mx >= zone.x && mx <= zone.x + zone.w && my >= zone.y && my <= zone.y + zone.h) {
+            if (zone.type === 'brand') {
+                selectedBrandIdx = zone.index;
+                selectedModelIdx = 0;
+            } else if (zone.type === 'model') {
+                selectedModelIdx = zone.index;
+            } else if (zone.type === 'start') {
+                startRaceWithCar(getSelectedCar());
+            }
+            break;
+        }
+    }
 });
 
 // === БОНУСЫ ===
@@ -798,6 +884,8 @@ function getStandings() {
 
 // === ОСНОВНОЕ ОБНОВЛЕНИЕ ===
 function update(dt) {
+    if (gameScreen !== 'RACE') return;
+
     const f = dt * 60;
 
     if (screenShakeTime > 0) {
@@ -829,7 +917,6 @@ function update(dt) {
 
     raceTime += dt;
 
-    // Соперники
     aiCars.forEach(car => {
         if (car.finished) return;
 
@@ -854,7 +941,6 @@ function update(dt) {
         }
     });
 
-    // Игрок
     if (player.dead) {
         player.respawnTimer -= f;
         if (player.respawnTimer <= 0) respawnPlayer();
@@ -867,7 +953,6 @@ function update(dt) {
     const right = keys['KeyD'] || keys['ArrowRight'];
     const boostKey = keys['Space'] || keys['ShiftLeft'] || keys['ShiftRight'];
 
-    // Нитро
     player.nitroActive = boostKey && player.nitro > 0 && player.speed >= 0;
     if (player.nitroActive) {
         player.nitro = Math.max(0, player.nitro - 0.65 * f);
@@ -877,8 +962,8 @@ function update(dt) {
     }
 
     const healthFactor = player.health < 30 ? 0.82 : 1;
-    const currentMaxSpeed = (player.nitroActive ? player.maxSpeed * 1.6 : player.maxSpeed) * healthFactor;
-    const currentAccel = player.accel * (player.nitroActive ? 1.7 : 1) * healthFactor;
+    const currentMaxSpeed = (player.nitroActive ? player.maxSpeed * 1.5 : player.maxSpeed) * healthFactor;
+    const currentAccel = player.accel * (player.nitroActive ? 1.6 : 1) * healthFactor;
 
     if (up || player.nitroActive) {
         player.speed += currentAccel * f;
@@ -933,7 +1018,6 @@ function update(dt) {
     player.x = newX;
     player.y = newY;
 
-    // === КРУГИ ИГРОКА ===
     const nearest = findNearestS(player.x, player.y);
     const newS = nearest.s;
     const diff = newS - player.s;
@@ -967,7 +1051,6 @@ function update(dt) {
         return;
     }
 
-    // Столкновения с соперниками
     for (let i = 0; i < aiCars.length; i++) {
         const car = aiCars[i];
         if (car.wrecked) continue;
@@ -1034,11 +1117,12 @@ function update(dt) {
     }
 }
 
-// === ОТРИСОВКА ===
-function drawCar(x, y, angle, bodyColor, isPlayer = false) {
+// === ОТРИСОВКА МАШИНЫ ===
+function drawCar(x, y, angle, bodyColor, isPlayer = false, scale = 1) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
+    ctx.scale(scale, scale);
 
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.fillRect(-22, -10, 48, 24);
@@ -1082,7 +1166,195 @@ function drawCar(x, y, angle, bodyColor, isPlayer = false) {
     ctx.restore();
 }
 
-function draw() {
+// === ОТРИСОВКА МЕНЮ ВЫБОРА МАШИНЫ ===
+function drawCarSelect() {
+    uiRects = [];
+
+    // Фон
+    const grad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    grad.addColorStop(0, '#0d1117');
+    grad.addColorStop(1, '#161b22');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Заголовок
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 26px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText('ВЫБОР МАШИНЫ', 30, 38);
+
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '13px Arial';
+    ctx.fillText('←/→ марка • ↑/↓ модель • Enter — старт гонки • клик мышью тоже работает', 30, 58);
+
+    // Вкладки марок
+    const tabW = 162;
+    const tabH = 36;
+    const tabGap = 10;
+    const tabStartX = 30;
+    const tabY = 72;
+
+    BRANDS.forEach((brand, idx) => {
+        const x = tabStartX + idx * (tabW + tabGap);
+        const active = idx === selectedBrandIdx;
+        uiRects.push({ type: 'brand', index: idx, x, y: tabY, w: tabW, h: tabH });
+
+        ctx.fillStyle = active ? '#1f6feb' : '#21262d';
+        ctx.strokeStyle = active ? '#58a6ff' : '#30363d';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(x, tabY, tabW, tabH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = active ? '#ffffff' : '#c9d1d9';
+        ctx.font = active ? 'bold 14px Arial' : '14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(brand, x + tabW / 2, tabY + 23);
+    });
+
+    const brand = BRANDS[selectedBrandIdx];
+    const brandCars = getBrandCars(brand);
+
+    // Список 5 моделей слева
+    const listX = 30;
+    const listY = 122;
+    const cardW = 430;
+    const cardH = 82;
+    const cardGap = 10;
+
+    brandCars.forEach((car, idx) => {
+        const y = listY + idx * (cardH + cardGap);
+        const active = idx === selectedModelIdx;
+        uiRects.push({ type: 'model', index: idx, x: listX, y, w: cardW, h: cardH });
+
+        ctx.fillStyle = active ? 'rgba(31, 111, 235, 0.28)' : 'rgba(33, 38, 45, 0.85)';
+        ctx.strokeStyle = active ? '#58a6ff' : '#30363d';
+        ctx.lineWidth = active ? 2 : 1;
+        ctx.beginPath();
+        ctx.roundRect(listX, y, cardW, cardH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Мини-машина
+        drawCar(listX + 60, y + cardH / 2, 0, car.color, false, 0.9);
+
+        // Название и год
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px Arial';
+        ctx.fillText(car.model, listX + 118, y + 28);
+
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '12px Arial';
+        ctx.fillText(`${car.year} • ${car.carClass}`, listX + 118, y + 48);
+
+        ctx.fillStyle = '#ffdd44';
+        ctx.font = 'bold 12px Arial';
+        ctx.fillText(`★ ${getCarRating(car)}/10`, listX + 118, y + 68);
+    });
+
+    // Правая панель предпросмотра
+    const prevX = 480;
+    const prevY = 122;
+    const prevW = 390;
+    const prevH = 415;
+
+    ctx.fillStyle = 'rgba(22, 27, 34, 0.9)';
+    ctx.strokeStyle = '#30363d';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(prevX, prevY, prevW, prevH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    const car = getSelectedCar();
+    const rating = getCarRating(car);
+
+    // Большая машина в предпросмотре
+    ctx.save();
+    // Подсветка-подиум
+    ctx.fillStyle = 'rgba(88, 166, 255, 0.08)';
+    ctx.beginPath();
+    ctx.ellipse(prevX + prevW / 2, prevY + 88, 120, 52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    drawCar(prevX + prevW / 2, prevY + 88, 0, car.color, false, 2.3);
+
+    // Марка, модель, год
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 20px Arial';
+    ctx.fillText(`${car.brand} ${car.model}`, prevX + prevW / 2, prevY + 168);
+
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '14px Arial';
+    ctx.fillText(`${car.year} • ${car.carClass} • Привод: ${car.drive}`, prevX + prevW / 2, prevY + 190);
+
+    // Рейтинг
+    ctx.fillStyle = '#ffdd44';
+    ctx.font = 'bold 16px Arial';
+    ctx.fillText(`Рейтинг: ★ ${rating} / 10`, prevX + prevW / 2, prevY + 216);
+
+    // Характеристики (полосы + цифры)
+    const stats = [
+        { label: 'Мощность', val: `${car.power} л.с.`, pct: Math.min(1, car.power / 780), color: '#ff7b72' },
+        { label: 'Масса', val: `${car.weight} кг`, pct: Math.min(1, car.weight / 2800), color: '#79c0ff' },
+        { label: 'Макс. скорость', val: `${car.topSpeed} км/ч`, pct: Math.min(1, car.topSpeed / 360), color: '#7ee787' },
+        { label: 'Разгон 0–100', val: `${car.accel.toFixed(1)} с`, pct: Math.min(1, (9 - car.accel) / 6.2), color: '#d2a8ff' }
+    ];
+
+    stats.forEach((st, i) => {
+        const y = prevY + 246 + i * 38;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#c9d1d9';
+        ctx.font = '13px Arial';
+        ctx.fillText(st.label, prevX + 20, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px Arial';
+        ctx.fillText(st.val, prevX + prevW - 20, y);
+
+        // полоса
+        const barX = prevX + 20;
+        const barY = y + 7;
+        const barW = prevW - 40;
+        ctx.fillStyle = '#21262d';
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, 8, 4);
+        ctx.fill();
+
+        ctx.fillStyle = st.color;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, Math.max(8, barW * st.pct), 8, 4);
+        ctx.fill();
+    });
+
+    // Кнопка старта
+    const btnX = 480;
+    const btnY = 548;
+    const btnW = 390;
+    const btnH = 42;
+    uiRects.push({ type: 'start', x: btnX, y: btnY, w: btnW, h: btnH });
+
+    ctx.fillStyle = '#238636';
+    ctx.strokeStyle = '#3fb950';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(btnX, btnY, btnW, btnH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('НАЧАТЬ ГОНКУ (Enter / Пробел)', btnX + btnW / 2, btnY + 27);
+}
+
+// === ОТРИСОВКА ГОНКИ ===
+function drawRace() {
     ctx.fillStyle = '#5aa647';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -1109,7 +1381,7 @@ function draw() {
     aiCars.forEach(car => {
         if (car.wrecked) return;
         const p = pointAt(car.s, car.offset);
-        drawCar(p.x, p.y, p.angle, car.color, false);
+        drawCar(p.x, p.y, p.angle, car.color, false, 1);
 
         ctx.save();
         ctx.translate(p.x, p.y - 24);
@@ -1126,7 +1398,7 @@ function draw() {
     if (!player.dead) {
         const blink = player.invulnerable > 0 && Math.floor(Date.now() / 90) % 2 === 0;
         if (!blink) {
-            drawCar(player.x, player.y, player.angle, player.color, true);
+            drawCar(player.x, player.y, player.angle, player.color, true, 1);
 
             if (player.shieldTimer > 0) {
                 ctx.save();
@@ -1165,7 +1437,7 @@ function draw() {
 
     // === HUD ===
     ctx.fillStyle = 'rgba(0,0,0,0.62)';
-    ctx.fillRect(10, 10, 365, 175);
+    ctx.fillRect(10, 10, 365, 178);
 
     ctx.fillStyle = '#fff';
     ctx.font = 'bold 15px Arial';
@@ -1189,9 +1461,8 @@ function draw() {
     ctx.fillText(`${player.car.brand} ${player.car.model} (${player.car.year})`, 20, 78);
     ctx.fillStyle = '#cccccc';
     ctx.font = '11px Arial';
-    ctx.fillText(`${player.car.power} л.с. • ${player.car.weight} кг • ${player.car.topSpeed} км/ч`, 20, 96);
+    ctx.fillText(`${player.car.carClass} • ${player.car.power} л.с. • ${player.car.weight} кг • до ${player.car.topSpeed} км/ч`, 20, 96);
 
-    // Скорость
     const speedKmh = Math.round(Math.abs(player.speed) * KMH);
     ctx.fillStyle = player.nitroActive ? '#33ddff' : (speedKmh >= EXPLODE_KMH ? '#ff5533' : '#ffffff');
     ctx.font = 'bold 16px Arial';
@@ -1226,7 +1497,7 @@ function draw() {
 
     ctx.fillStyle = '#aaa';
     ctx.font = '11px Arial';
-    ctx.fillText('WASD/←→ руль • Space/Shift — нитро • R — рестарт', 20, 176);
+    ctx.fillText('WASD/←→ руль • Space/Shift нитро • R рестарт • M/Esc гараж', 20, 178);
 
     // === ТАБЛИЦА ПОЗИЦИЙ СПРАВА ===
     const standings = getStandings();
@@ -1270,7 +1541,6 @@ function draw() {
         ctx.fillText('Приготовься к гонке!', WIDTH / 2, HEIGHT / 2 + 90);
     }
 
-    // Смерть игрока
     if (player.dead && raceState === 'RACING') {
         ctx.fillStyle = 'rgba(0,0,0,0.55)';
         ctx.fillRect(0, HEIGHT / 2 - 60, WIDTH, 120);
@@ -1284,7 +1554,6 @@ function draw() {
         ctx.fillText(`Возрождение на трассе через ${sec} с...`, WIDTH / 2, HEIGHT / 2 + 32);
     }
 
-    // Экран финиша
     if (raceState === 'FINISHED') {
         ctx.fillStyle = 'rgba(0,0,0,0.72)';
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -1295,28 +1564,35 @@ function draw() {
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffdd44';
         ctx.font = 'bold 52px Arial';
-        ctx.fillText('ФИНИШ!', WIDTH / 2, HEIGHT / 2 - 90);
+        ctx.fillText('ФИНИШ!', WIDTH / 2, HEIGHT / 2 - 110);
 
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 26px Arial';
-        ctx.fillText(`Ваше место: ${playerPlace} из ${CAR_COUNT}`, WIDTH / 2, HEIGHT / 2 - 45);
+        ctx.fillText(`Ваше место: ${playerPlace} из ${CAR_COUNT}`, WIDTH / 2, HEIGHT / 2 - 65);
 
         ctx.font = '20px Arial';
-        ctx.fillText(`Время гонки: ${(finishTime || raceTime).toFixed(2)} с`, WIDTH / 2, HEIGHT / 2 - 5);
+        ctx.fillText(`Машина: ${player.car.brand} ${player.car.model}`, WIDTH / 2, HEIGHT / 2 - 30);
+        ctx.fillText(`Время гонки: ${(finishTime || raceTime).toFixed(2)} с`, WIDTH / 2, HEIGHT / 2 + 0);
         const bestStr = player.bestLap ? player.bestLap.toFixed(2) + ' с' : '--';
-        ctx.fillText(`Лучший круг: ${bestStr}`, WIDTH / 2, HEIGHT / 2 + 25);
+        ctx.fillText(`Лучший круг: ${bestStr}`, WIDTH / 2, HEIGHT / 2 + 30);
         ctx.fillStyle = '#ffdd44';
-        ctx.fillText(`Очки: ${player.score}`, WIDTH / 2, HEIGHT / 2 + 55);
+        ctx.fillText(`Очки: ${player.score}`, WIDTH / 2, HEIGHT / 2 + 60);
 
         ctx.fillStyle = '#aaa';
         ctx.font = '18px Arial';
-        ctx.fillText('Нажми R, чтобы перезапустить гонку', WIDTH / 2, HEIGHT / 2 + 105);
+        ctx.fillText('R — перезапустить гонку • M / Esc — выбор машины', WIDTH / 2, HEIGHT / 2 + 110);
+    }
+}
+
+function draw() {
+    if (gameScreen === 'CAR_SELECT') {
+        drawCarSelect();
+    } else {
+        drawRace();
     }
 }
 
 // === ИГРОВОЙ ЦИКЛ ===
-resetRace();
-
 let lastTime = performance.now();
 function gameLoop(now) {
     let dt = (now - lastTime) / 1000;
