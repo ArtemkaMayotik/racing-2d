@@ -71,10 +71,9 @@ const CAR_MODELS = [
 
 const BRANDS = ['BMW', 'Mercedes-Benz', 'Porsche', 'Audi', 'Ford'];
 
-// === СОСТОЯНИЕ МЕНЮ ВЫБОРА ===
 let selectedBrandIdx = 0;
 let selectedModelIdx = 0;
-let uiRects = []; // кликабельные зоны
+let uiRects = [];
 
 function getBrandCars(brand) {
     return CAR_MODELS.filter(c => c.brand === brand);
@@ -332,14 +331,10 @@ const player = {
     score: 0
 };
 
-// === СОПЕРНИКИ ===
 let aiCars = [];
-
-// === БОНУСЫ ===
 const pickups = [];
 let pickupSpawnTimer = 0;
 
-// === ЭФФЕКТЫ ===
 let particles = [];
 let rings = [];
 let floatTexts = [];
@@ -353,12 +348,7 @@ function shake(power, duration) {
 }
 
 function addFloatText(x, y, text, color = '#ffffff') {
-    floatTexts.push({
-        x, y,
-        text, color,
-        life: 50,
-        maxLife: 50
-    });
+    floatTexts.push({ x, y, text, color, life: 50, maxLife: 50 });
 }
 
 function spawnSparks(x, y, count = 12) {
@@ -366,12 +356,9 @@ function spawnSparks(x, y, count = 12) {
         const a = Math.random() * Math.PI * 2;
         const sp = 1 + Math.random() * 4;
         particles.push({
-            type: 'spark',
-            x, y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            life: 15 + Math.random() * 15,
-            maxLife: 30,
+            type: 'spark', x, y,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            life: 15 + Math.random() * 15, maxLife: 30,
             size: 2 + Math.random() * 2,
             color: Math.random() < 0.5 ? '#ffff88' : '#ffaa33'
         });
@@ -385,8 +372,7 @@ function spawnSmoke(x, y, dark = false) {
         y: y + (Math.random() - 0.5) * 10,
         vx: (Math.random() - 0.5) * 0.6,
         vy: -0.4 - Math.random() * 0.8,
-        life: 35 + Math.random() * 25,
-        maxLife: 60,
+        life: 35 + Math.random() * 25, maxLife: 60,
         size: 6 + Math.random() * 8,
         color: dark ? 'rgba(30,30,30,' : 'rgba(160,160,160,'
     });
@@ -402,36 +388,24 @@ function spawnNitroFlame(x, y, angle) {
         type: 'fire',
         x: backX + (Math.random() - 0.5) * 6,
         y: backY + (Math.random() - 0.5) * 6,
-        vx: Math.cos(spread) * sp,
-        vy: Math.sin(spread) * sp,
-        life: 10 + Math.random() * 10,
-        maxLife: 20,
+        vx: Math.cos(spread) * sp, vy: Math.sin(spread) * sp,
+        life: 10 + Math.random() * 10, maxLife: 20,
         size: 5 + Math.random() * 6,
         color: colors[Math.floor(Math.random() * colors.length)]
     });
 }
 
 function spawnExplosion(x, y, carColor) {
-    rings.push({
-        x, y,
-        r: 10,
-        maxR: 95,
-        life: 24,
-        maxLife: 24,
-        color: '#ffbb33'
-    });
+    rings.push({ x, y, r: 10, maxR: 95, life: 24, maxLife: 24, color: '#ffbb33' });
 
     for (let i = 0; i < 36; i++) {
         const a = Math.random() * Math.PI * 2;
         const sp = 1.5 + Math.random() * 5;
         const colors = ['#ff3300', '#ff8800', '#ffdd00', '#ffffff'];
         particles.push({
-            type: 'fire',
-            x, y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            life: 18 + Math.random() * 22,
-            maxLife: 40,
+            type: 'fire', x, y,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            life: 18 + Math.random() * 22, maxLife: 40,
             size: 6 + Math.random() * 10,
             color: colors[Math.floor(Math.random() * colors.length)]
         });
@@ -444,16 +418,12 @@ function spawnExplosion(x, y, carColor) {
         const a = Math.random() * Math.PI * 2;
         const sp = 2 + Math.random() * 5;
         particles.push({
-            type: 'debris',
-            x, y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
+            type: 'debris', x, y,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
             rot: Math.random() * Math.PI * 2,
             vrot: (Math.random() - 0.5) * 0.4,
-            life: 40 + Math.random() * 30,
-            maxLife: 70,
-            w: 4 + Math.random() * 6,
-            h: 3 + Math.random() * 4,
+            life: 40 + Math.random() * 30, maxLife: 70,
+            w: 4 + Math.random() * 6, h: 3 + Math.random() * 4,
             color: Math.random() < 0.5 ? carColor : '#222222'
         });
     }
@@ -474,9 +444,7 @@ function updateParticles(f) {
             p.vy *= Math.pow(0.94, f);
             p.size *= Math.pow(1.02, f);
         }
-        if (p.type === 'debris') {
-            p.rot += p.vrot * f;
-        }
+        if (p.type === 'debris') p.rot += p.vrot * f;
 
         p.life -= f;
         if (p.life <= 0) particles.splice(i, 1);
@@ -554,7 +522,6 @@ function drawFloatTexts() {
     ctx.globalAlpha = 1;
 }
 
-// === БОНУСЫ ===
 function spawnPickup(type = null) {
     const types = ['nitro', 'repair', 'shield', 'coin'];
     const chosen = type || types[Math.floor(Math.random() * types.length)];
@@ -566,16 +533,12 @@ function spawnPickup(type = null) {
     if (tooClose) return;
 
     pickups.push({
-        x: pos.x,
-        y: pos.y,
-        s, offset,
-        type: chosen,
-        radius: 15,
+        x: pos.x, y: pos.y, s, offset,
+        type: chosen, radius: 15,
         pulse: Math.random() * Math.PI * 2
     });
 }
 
-// === СБРОС ГОНКИ ===
 function resetRace() {
     raceState = 'COUNTDOWN';
     countdown = 3.2;
@@ -589,25 +552,21 @@ function resetRace() {
     screenShakeTime = 0;
     damageFlash = 0;
 
-    // Применяем характеристики выбранной машины к игроку
     player.color = player.car.color;
     player.maxSpeed = player.car.topSpeed / KMH;
-    // Ускорение зависит от отношения мощности к массе
     const powerToWeight = player.car.power / player.car.weight;
     player.accel = 0.11 + powerToWeight * 0.22;
     player.turnSpeed = 0.048 + (10 - Math.min(10, player.car.weight / 300)) * 0.0015;
 
     const baseS = 90;
-    const stepS = 35;
+    const stepS = 38;
     const offsets = [-28, 28];
 
-    // Соперники: случайные машины из списка (исключаем точное совпадение с машиной игрока, если возможно)
     aiCars = [];
     for (let i = 0; i < CAR_COUNT - 1; i++) {
         const slotS = baseS + i * stepS;
         const off = offsets[i % 2];
         const randomModel = CAR_MODELS[Math.floor(Math.random() * CAR_MODELS.length)];
-        const p = pointAt(slotS, off);
         aiCars.push({
             id: i + 1,
             s: slotS,
@@ -654,7 +613,6 @@ function startRaceWithCar(car) {
     gameScreen = 'RACE';
 }
 
-// === УНИЧТОЖЕНИЕ И ВОЗРОЖДЕНИЕ ===
 function killPlayer() {
     if (player.dead) return;
 
@@ -701,7 +659,6 @@ function respawnPlayer() {
     player.nitro = Math.max(player.nitro, 50);
 }
 
-// === УПРАВЛЕНИЕ ===
 const keys = {};
 window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
@@ -733,20 +690,14 @@ window.addEventListener('keydown', (e) => {
         return;
     }
 
-    // В гонке
-    if (e.code === 'KeyR') {
-        resetRace();
-    }
-    if (e.code === 'KeyM' || e.code === 'Escape') {
-        gameScreen = 'CAR_SELECT';
-    }
+    if (e.code === 'KeyR') resetRace();
+    if (e.code === 'KeyM' || e.code === 'Escape') gameScreen = 'CAR_SELECT';
 });
 
 window.addEventListener('keyup', (e) => {
     keys[e.code] = false;
 });
 
-// === МЫШЬ В МЕНЮ ===
 canvas.addEventListener('click', (e) => {
     if (gameScreen !== 'CAR_SELECT') return;
 
@@ -769,7 +720,6 @@ canvas.addEventListener('click', (e) => {
     }
 });
 
-// === БОНУСЫ ===
 function updatePickups(f) {
     pickupSpawnTimer -= f;
     if (pickupSpawnTimer <= 0 && pickups.length < 14) {
@@ -861,7 +811,6 @@ function drawPickups() {
     ctx.textBaseline = 'alphabetic';
 }
 
-// === ТАБЛИЦА ПОЗИЦИЙ ===
 function getStandings() {
     const list = [];
     list.push({
@@ -882,7 +831,6 @@ function getStandings() {
     return list;
 }
 
-// === ОСНОВНОЕ ОБНОВЛЕНИЕ ===
 function update(dt) {
     if (gameScreen !== 'RACE') return;
 
@@ -911,9 +859,7 @@ function update(dt) {
         return;
     }
 
-    if (raceState === 'FINISHED') {
-        return;
-    }
+    if (raceState === 'FINISHED') return;
 
     raceTime += dt;
 
@@ -936,9 +882,7 @@ function update(dt) {
             car.s += car.speed * f;
         }
 
-        if (car.s >= TOTAL_LAPS * TOTAL_LEN) {
-            car.finished = true;
-        }
+        if (car.s >= TOTAL_LAPS * TOTAL_LEN) car.finished = true;
     });
 
     if (player.dead) {
@@ -1117,51 +1061,793 @@ function update(dt) {
     }
 }
 
-// === ОТРИСОВКА МАШИНЫ ===
-function drawCar(x, y, angle, bodyColor, isPlayer = false, scale = 1) {
+// ============================================================
+// === ОТРИСОВКА ИНДИВИДУАЛЬНЫХ МАШИН (25 МОДЕЛЕЙ) ===
+// ============================================================
+function drawWheels(fx, rx, halfTrack, w, h) {
+    ctx.fillStyle = '#141414';
+    ctx.fillRect(fx - w / 2, -halfTrack - h / 2, w, h);
+    ctx.fillRect(fx - w / 2, halfTrack - h / 2, w, h);
+    ctx.fillRect(rx - w / 2, -halfTrack - h / 2, w, h);
+    ctx.fillRect(rx - w / 2, halfTrack - h / 2, w, h);
+
+    // Диски/блик
+    ctx.fillStyle = '#3a3a3a';
+    ctx.fillRect(fx - w * 0.25, -halfTrack - h * 0.3, w * 0.5, h * 0.6);
+    ctx.fillRect(fx - w * 0.25, halfTrack - h * 0.3, w * 0.5, h * 0.6);
+    ctx.fillRect(rx - w * 0.25, -halfTrack - h * 0.3, w * 0.5, h * 0.6);
+    ctx.fillRect(rx - w * 0.25, halfTrack - h * 0.3, w * 0.5, h * 0.6);
+}
+
+function drawGlass(x, y, w, h, r = 2) {
+    ctx.fillStyle = '#16222c';
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(130,190,255,0.22)';
+    ctx.fillRect(x + w * 0.15, y + 1, w * 0.3, h - 2);
+}
+
+function drawCar(x, y, angle, bodyColor, isPlayer = false, scale = 1, car = null) {
+    const id = car ? car.id : 'bmw_m3_e30';
+
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.scale(scale, scale);
 
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.fillRect(-22, -10, 48, 24);
-
-    ctx.fillStyle = '#151515';
-    ctx.fillRect(-17, -14, 11, 5);
-    ctx.fillRect(-17, 9, 11, 5);
-    ctx.fillRect(11, -14, 11, 5);
-    ctx.fillRect(11, 9, 11, 5);
-
-    ctx.fillStyle = bodyColor;
+    // Тень
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
     ctx.beginPath();
-    ctx.moveTo(25, 0);
-    ctx.lineTo(11, -10);
-    ctx.lineTo(-21, -10);
-    ctx.lineTo(-23, 10);
-    ctx.lineTo(11, 10);
-    ctx.closePath();
+    ctx.roundRect(-24, -10, 52, 24, 6);
     ctx.fill();
 
+    // Переключение по моделям
+    switch (id) {
+        // ==================== BMW ====================
+        case 'bmw_m3_e30': {
+            drawWheels(15, -14, 12.5, 7, 4.8);
+            // Боксованный кузов E30
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(21, -11); ctx.lineTo(24, -8); ctx.lineTo(24, 8); ctx.lineTo(21, 11);
+            ctx.lineTo(-22, 11); ctx.lineTo(-23, 8); ctx.lineTo(-23, -8); ctx.lineTo(-22, -11);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+
+            // Крыша и стёкла
+            drawGlass(-4, -8.8, 11, 17.6, 1.5);
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(-10, -8.5, 6, 17);
+            drawGlass(-17, -8.2, 7, 16.4, 1.5);
+
+            // M-полосы
+            ctx.fillStyle = '#00a0de'; ctx.fillRect(4, 2, 17, 2.2);
+            ctx.fillStyle = '#1c3f94'; ctx.fillRect(4, 4.5, 17, 2.2);
+            ctx.fillStyle = '#e7222e'; ctx.fillRect(4, 7, 17, 2.2);
+
+            // Ноздри BMW + фары
+            ctx.fillStyle = '#111';
+            ctx.fillRect(23.5, -5, 2, 4); ctx.fillRect(23.5, 1, 2, 4);
+            ctx.strokeStyle = '#ddd'; ctx.lineWidth = 0.6;
+            ctx.strokeRect(23.5, -5, 2, 4); ctx.strokeRect(23.5, 1, 2, 4);
+            ctx.fillStyle = '#fffde0';
+            ctx.beginPath(); ctx.arc(22, -7.5, 1.8, 0, Math.PI*2); ctx.arc(22, 7.5, 1.8, 0, Math.PI*2); ctx.fill();
+
+            // Задний спойлер и фонари
+            ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-25, -10, 3, 20);
+            ctx.fillStyle = '#ff2a2a'; ctx.fillRect(-23.5, -9.5, 2, 4); ctx.fillRect(-23.5, 5.5, 2, 4);
+            break;
+        }
+        case 'bmw_m3_g80': {
+            drawWheels(16, -15, 13.8, 8, 5.5);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(22, -12); ctx.lineTo(26, -8); ctx.lineTo(26, 8); ctx.lineTo(22, 12);
+            ctx.lineTo(-24, 12); ctx.lineTo(-25, 8); ctx.lineTo(-25, -8); ctx.lineTo(-24, -12);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Огромные ноздри G80
+            ctx.fillStyle = '#111';
+            ctx.beginPath(); ctx.roundRect(24.5, -6.5, 3.5, 5.5, 1); ctx.roundRect(24.5, 1, 3.5, 5.5, 1); ctx.fill();
+            ctx.strokeStyle = '#555'; ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.roundRect(24.5, -6.5, 3.5, 5.5, 1); ctx.roundRect(24.5, 1, 3.5, 5.5, 1); ctx.stroke();
+
+            // Капот с рёбрами, карбоновая крыша
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.fillRect(8, -5, 14, 1.5); ctx.fillRect(8, 3.5, 14, 1.5);
+            drawGlass(-13, -9, 17, 18, 2);
+            ctx.fillStyle = '#151a1e'; ctx.fillRect(-7, -8, 7, 16);
+
+            // Диффузор, выхлопы, спойлер
+            ctx.fillStyle = '#111'; ctx.fillRect(-26, -9, 3, 18);
+            ctx.fillStyle = '#888';
+            ctx.fillRect(-25, -6, 2, 2); ctx.fillRect(-25, -1, 2, 2);
+            ctx.fillRect(-25, 3, 2, 2); ctx.fillRect(-25, 6, 2, 2);
+            ctx.fillStyle = '#fffde0';
+            ctx.fillRect(22, -10, 3, 2.5); ctx.fillRect(22, 7.5, 3, 2.5);
+            break;
+        }
+        case 'bmw_m5_e60': {
+            drawWheels(16, -15, 12.8, 7.5, 4.8);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(21, -11); ctx.lineTo(25, -7); ctx.lineTo(25, 7); ctx.lineTo(21, 11);
+            ctx.lineTo(-24, 11); ctx.lineTo(-25, 7); ctx.lineTo(-25, -7); ctx.lineTo(-24, -11);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Узкие ноздри и фары «акулий нос»
+            ctx.fillStyle = '#111';
+            ctx.fillRect(24, -3.2, 2, 2.2); ctx.fillRect(24, 1, 2, 2.2);
+            ctx.fillStyle = '#fffde0';
+            ctx.fillRect(21.5, -8.5, 3, 2); ctx.fillRect(21.5, 6.5, 3, 2);
+
+            // 4-дверное остекление
+            drawGlass(5, -8.5, 9, 17, 1.5);
+            ctx.fillStyle = bodyColor; ctx.fillRect(-1, -8.5, 3, 17); // B-стойка
+            ctx.fillStyle = '#151a1e'; ctx.fillRect(-12, -8, 10, 16);
+            drawGlass(-19, -8, 7, 16, 1.5);
+
+            // 4 выхлопа и L-фонари
+            ctx.fillStyle = '#aaa';
+            ctx.fillRect(-26.5, -6, 2, 2); ctx.fillRect(-26.5, -3, 2, 2);
+            ctx.fillRect(-26.5, 1, 2, 2); ctx.fillRect(-26.5, 4, 2, 2);
+            ctx.fillStyle = '#ff2a2a'; ctx.fillRect(-23.5, -9, 2, 4); ctx.fillRect(-23.5, 5, 2, 4);
+            break;
+        }
+        case 'bmw_m1': {
+            drawWheels(15, -15, 13.2, 7.5, 5.2);
+            // Клин Джуджаро
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(24, -9.5); ctx.lineTo(26.5, -5); ctx.lineTo(26.5, 5); ctx.lineTo(24, 9.5);
+            ctx.lineTo(-22, 11.5); ctx.lineTo(-23, 9); ctx.lineTo(-23, -9); ctx.lineTo(-22, -11.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.stroke();
+
+            // Кабина сдвинута вперёд
+            drawGlass(-1, -8, 12, 16, 2);
+            ctx.fillStyle = '#141414'; ctx.fillRect(-2, -9.5, 2, 19);
+
+            // Жалюзи мотора сзади (M1)
+            ctx.fillStyle = '#1a1a1a';
+            ctx.beginPath(); ctx.roundRect(-22, -9, 15, 18, 1.5); ctx.fill();
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+            for (let lx = -20; lx < -8; lx += 2.5) {
+                ctx.beginPath(); ctx.moveTo(lx, -8); ctx.lineTo(lx, 8); ctx.stroke();
+            }
+            // Боковые полосы и фары
+            ctx.fillStyle = '#111'; ctx.fillRect(-22, -11.2, 40, 1.5); ctx.fillRect(-22, 9.7, 40, 1.5);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(23.5, -8, 2.5, 3); ctx.fillRect(23.5, 5, 2.5, 3);
+            break;
+        }
+        case 'bmw_i8': {
+            drawWheels(15, -15, 13.2, 7.5, 5.2);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(22, -10.5); ctx.lineTo(25, -6); ctx.lineTo(25, 6); ctx.lineTo(22, 10.5);
+            ctx.lineTo(-23, 12.5); ctx.lineTo(-24, 9); ctx.lineTo(-24, -9); ctx.lineTo(-23, -12.5);
+            ctx.closePath(); ctx.fill();
+
+            // «Летающие контрфорсы» сзади
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.fillRect(-23, -6, 17, 4); ctx.fillRect(-23, 2, 17, 4);
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(-23, -11, 17, 4); ctx.fillRect(-23, 7, 17, 4);
+
+            // Узкая капсула кабины
+            ctx.fillStyle = '#101820';
+            ctx.beginPath(); ctx.ellipse(1, 0, 9, 6.2, 0, 0, Math.PI*2); ctx.fill();
+            // Синие акценты i8
+            ctx.strokeStyle = '#00c8ff'; ctx.lineWidth = 1.2;
+            ctx.strokeRect(-22, -11.2, 15, 2); ctx.strokeRect(-22, 9.2, 15, 2);
+            ctx.fillStyle = '#00c8ff';
+            ctx.fillRect(24.5, -5, 1.5, 3.5); ctx.fillRect(24.5, 1.5, 1.5, 3.5);
+            // Фары
+            ctx.fillStyle = '#e0f7ff'; ctx.fillRect(22.5, -9, 2, 2); ctx.fillRect(22.5, 7, 2, 2);
+            break;
+        }
+
+        // ==================== MERCEDES-BENZ ====================
+        case 'mb_300sl': {
+            drawWheels(14, -14, 11.8, 6.8, 4.5);
+            // Округлый 50-х кузов
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(22, -6);
+            ctx.quadraticCurveTo(24, 0, 22, 6);
+            ctx.quadraticCurveTo(15, 10.5, 5, 10.5);
+            ctx.lineTo(-16, 11.5);
+            ctx.quadraticCurveTo(-23, 10, -23, 0);
+            ctx.quadraticCurveTo(-23, -10, -16, -11.5);
+            ctx.lineTo(5, -10.5);
+            ctx.quadraticCurveTo(15, -10.5, 22, -6);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.stroke();
+
+            // Центральная хромированная полоса и решётка
+            ctx.fillStyle = '#eee'; ctx.fillRect(8, -1, 15, 2);
+            ctx.fillStyle = '#222'; ctx.beginPath(); ctx.ellipse(23, 0, 1.5, 4, 0, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(23, 0, 1, 0, Math.PI*2); ctx.fill();
+
+            // Круглые фары на крыльях
+            ctx.fillStyle = '#fffde0';
+            ctx.beginPath(); ctx.arc(19, -7.5, 2.3, 0, Math.PI*2); ctx.arc(19, 7.5, 2.3, 0, Math.PI*2); ctx.fill();
+
+            // Швы дверей «чайки» и овальное стекло
+            ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.9;
+            ctx.beginPath(); ctx.moveTo(-12, -6); ctx.lineTo(4, -6); ctx.lineTo(4, 6); ctx.lineTo(-12, 6); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(-4, 6); ctx.stroke();
+            drawGlass(-9, -5, 11, 10, 2);
+            // Хром бамперы
+            ctx.fillStyle = '#ddd'; ctx.fillRect(-24.5, -10, 2, 20); ctx.fillRect(23, -7, 1.8, 14);
+            break;
+        }
+        case 'mb_190e_evo2': {
+            drawWheels(15, -14, 13.2, 7.8, 5.2);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.roundRect(-22, -11.8, 45, 23.6, 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Гигантское крыло DTM Evo II
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(-27, -14.5, 5, 29);
+            ctx.fillStyle = bodyColor; ctx.fillRect(-26, -13, 3, 26);
+            ctx.fillStyle = '#111'; ctx.fillRect(-23, -10, 3, 2.5); ctx.fillRect(-23, 7.5, 3, 2.5);
+
+            // Боксовая кабина
+            drawGlass(5, -8.8, 9, 17.6, 1);
+            ctx.fillStyle = bodyColor; ctx.fillRect(-1, -9, 3, 18);
+            ctx.fillStyle = '#151a1e'; ctx.fillRect(-12, -8.5, 10, 17);
+            drawGlass(-19, -8.2, 7, 16.4, 1);
+
+            // Прямоугольные фары и решётка со звездой
+            ctx.fillStyle = '#111'; ctx.fillRect(22, -5, 2, 10);
+            ctx.fillStyle = '#ddd'; ctx.fillRect(22.5, -1, 1, 2);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(21, -9.5, 2.5, 2.5); ctx.fillRect(21, 7, 2.5, 2.5);
+            ctx.fillStyle = '#ff2a2a'; ctx.fillRect(-23, -10, 2, 4); ctx.fillRect(-23, 6, 2, 4);
+            break;
+        }
+        case 'mb_slr_mclaren': {
+            drawWheels(16, -15, 13.8, 8, 5.5);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(22, -10); ctx.lineTo(26, -6); ctx.lineTo(26, 6); ctx.lineTo(22, 10);
+            ctx.lineTo(-23, 12.5); ctx.lineTo(-24, 8); ctx.lineTo(-24, -8); ctx.lineTo(-23, -12.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Длинный капот и боковые выхлопы
+            ctx.fillStyle = '#222';
+            ctx.fillRect(9, -12.5, 4, 2); ctx.fillRect(9, 10.5, 4, 2);
+            ctx.fillStyle = '#bbb';
+            ctx.fillRect(9.5, -12.5, 1, 2); ctx.fillRect(9.5, 10.5, 1, 2);
+
+            // Кабина сдвинута назад
+            drawGlass(-15, -8.2, 13, 16.4, 2.5);
+            ctx.fillStyle = '#151a1e'; ctx.fillRect(-17, -7.5, 4, 15);
+
+            // Двойные овальные фары
+            ctx.fillStyle = '#fffde0';
+            ctx.beginPath(); ctx.ellipse(23.5, -7.5, 2, 1.6, 0, 0, Math.PI*2); ctx.ellipse(23.5, 7.5, 2, 1.6, 0, 0, Math.PI*2); ctx.fill();
+            // Спойлер и фонари
+            ctx.fillStyle = '#222'; ctx.fillRect(-26, -10, 3, 20);
+            ctx.fillStyle = '#ff2a2a'; ctx.fillRect(-22.5, -9.5, 2, 4); ctx.fillRect(-22.5, 5.5, 2, 4);
+            break;
+        }
+        case 'mb_amg_gt_bs': {
+            drawWheels(17, -15, 14.2, 8.5, 5.8);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(23, -10); ctx.lineTo(27, -5.5); ctx.lineTo(27, 5.5); ctx.lineTo(23, 10);
+            ctx.lineTo(-24, 13); ctx.lineTo(-25, 8); ctx.lineTo(-25, -8); ctx.lineTo(-24, -13);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.stroke();
+
+            // Панамерикана (вертикальные ламели)
+            ctx.fillStyle = '#111'; ctx.fillRect(25, -6, 2.5, 12);
+            ctx.strokeStyle = '#888'; ctx.lineWidth = 0.7;
+            for (let gy = -5; gy <= 5; gy += 2) {
+                ctx.beginPath(); ctx.moveTo(25, gy); ctx.lineTo(27.5, gy); ctx.stroke();
+            }
+            // Воздуховоды на длинном капоте
+            ctx.fillStyle = '#111';
+            ctx.fillRect(8, -4.5, 11, 2); ctx.fillRect(8, 2.5, 11, 2);
+
+            // Кабина далеко сзади + чёрная крыша
+            drawGlass(-18, -8.5, 12, 17, 2);
+            ctx.fillStyle = '#111'; ctx.fillRect(-14, -7.8, 6, 15.6);
+
+            // Гигантское двухэтажное чёрное крыло
+            ctx.fillStyle = '#111'; ctx.fillRect(-30, -15.5, 5, 31);
+            ctx.fillStyle = '#252525'; ctx.fillRect(-29, -14.5, 2, 29);
+            ctx.fillStyle = '#111'; ctx.fillRect(-26, -11, 3, 2); ctx.fillRect(-26, 9, 3, 2);
+            // Узкие фары
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(23, -9, 2.5, 1.8); ctx.fillRect(23, 7.2, 2.5, 1.8);
+            break;
+        }
+        case 'mb_a45s': {
+            drawWheels(13, -13, 12, 7, 4.8);
+            // Компактный хот-хэтч 2-объёмный
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.roundRect(-19, -11.5, 40, 23, 4);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Панорамная чёрная крыша до кормы
+            ctx.fillStyle = '#11161c';
+            ctx.beginPath(); ctx.roundRect(-16, -8.2, 22, 16.4, 2); ctx.fill();
+            drawGlass(4, -8, 7, 16, 1.5);
+            // Спойлер на крыше
+            ctx.fillStyle = '#151515'; ctx.fillRect(-20.5, -10.5, 3, 21);
+
+            // Двойные «купола» на капоте + сплиттер
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.fillRect(10, -5, 8, 1.8); ctx.fillRect(10, 3.2, 8, 1.8);
+            ctx.fillStyle = '#111'; ctx.fillRect(20.5, -11, 2.5, 22);
+            // Решётка, фары
+            ctx.fillStyle = '#111'; ctx.fillRect(21.5, -4.5, 2, 9);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(19.5, -9, 2, 2); ctx.fillRect(19.5, 7, 2, 2);
+            break;
+        }
+
+        // ==================== PORSCHE ====================
+        case 'porsche_911_turbo_930': {
+            drawWheels(13, -14, 13.2, 7.8, 5.4);
+            // Узкий нос, широкие бёдра 911
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(20, -6.5);
+            ctx.quadraticCurveTo(23, 0, 20, 6.5);
+            ctx.lineTo(12, 10);
+            ctx.quadraticCurveTo(-2, 13.5, -14, 13.8);
+            ctx.lineTo(-22, 12);
+            ctx.lineTo(-22, -12);
+            ctx.lineTo(-14, -13.8);
+            ctx.quadraticCurveTo(-2, -13.5, 12, -10);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Круглые «глаза-лягушки» на крыльях
+            ctx.fillStyle = '#fffde0';
+            ctx.beginPath(); ctx.arc(18, -7.5, 2.4, 0, Math.PI*2); ctx.arc(18, 7.5, 2.4, 0, Math.PI*2); ctx.fill();
+
+            // Спадающая крыша фастбэк
+            ctx.fillStyle = '#151a1e';
+            ctx.beginPath();
+            ctx.moveTo(7, -6.8); ctx.lineTo(-2, -6); ctx.lineTo(-13, -4.2); ctx.lineTo(-13, 4.2); ctx.lineTo(-2, 6); ctx.lineTo(7, 6.8);
+            ctx.closePath(); ctx.fill();
+
+            // Знаменитый «китовый хвост» Whale Tail!
+            ctx.fillStyle = '#181818';
+            ctx.beginPath();
+            ctx.moveTo(-17, -14.2); ctx.quadraticCurveTo(-23, -13.5, -24, -10);
+            ctx.lineTo(-24, 10); ctx.quadraticCurveTo(-23, 13.5, -17, 14.2);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#2c2c2c'; ctx.fillRect(-23, -11, 2, 22);
+            // Задняя полоса фонарей
+            ctx.fillStyle = '#ff2222'; ctx.fillRect(-22.5, -9, 1.8, 18);
+            break;
+        }
+        case 'porsche_959': {
+            drawWheels(14, -14, 13.8, 8.2, 5.6);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(22, -7.5); ctx.lineTo(23.5, -5); ctx.lineTo(23.5, 5); ctx.lineTo(22, 7.5);
+            ctx.lineTo(14, 11); ctx.lineTo(-14, 13.8); ctx.lineTo(-23, 12); ctx.lineTo(-23, -12);
+            ctx.lineTo(-14, -13.8); ctx.lineTo(14, -11); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Двухэтажное крыло 959
+            ctx.fillStyle = '#161616';
+            ctx.fillRect(-25.5, -13.5, 4, 27);
+            ctx.fillRect(-21, -11.5, 3, 23);
+            ctx.strokeStyle = '#333'; ctx.strokeRect(-25.5, -13.5, 4, 27);
+
+            // Фары и кабина
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(20.5, -8, 2.5, 2.2); ctx.fillRect(20.5, 5.8, 2.5, 2.2);
+            drawGlass(3, -7.5, 10, 15, 2);
+            ctx.fillStyle = '#151a1e'; ctx.beginPath(); ctx.moveTo(-3, -7); ctx.lineTo(-15, -5); ctx.lineTo(-15, 5); ctx.lineTo(-3, 7); ctx.closePath(); ctx.fill();
+            // Решётка сзади
+            ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-20, -5, 3, 10);
+            break;
+        }
+        case 'porsche_carrera_gt': {
+            drawWheels(16, -15, 14.2, 8.2, 5.6);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(23, -7); ctx.lineTo(24.5, -5); ctx.lineTo(24.5, 5); ctx.lineTo(23, 7);
+            ctx.lineTo(15, 12); ctx.lineTo(-15, 13.8); ctx.lineTo(-22, 12); ctx.lineTo(-22, -12);
+            ctx.lineTo(-15, -13.8); ctx.lineTo(15, -12); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Боковые воздухозаборники
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(-7, -13.8, 9, 2.5); ctx.fillRect(-7, 11.3, 9, 2.5);
+            // Тарга: лобовое + две дуги за креслами
+            drawGlass(0, -7, 6, 14, 1.5);
+            ctx.fillStyle = '#151a1e'; ctx.fillRect(-10, -8, 7, 16);
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(-9, -8, 3.5, 6); ctx.fillRect(-9, 2, 3.5, 6);
+
+            // Моторный отсек с прорезями и антикрыло
+            ctx.fillStyle = '#1c1c1c'; ctx.fillRect(-20, -8, 9, 16);
+            ctx.strokeStyle = '#444'; ctx.lineWidth = 0.8;
+            for (let mx = -18; mx <= -13; mx += 2.5) {
+                ctx.beginPath(); ctx.moveTo(mx, -7); ctx.lineTo(mx, 7); ctx.stroke();
+            }
+            ctx.fillStyle = '#181818'; ctx.fillRect(-25, -12, 3.5, 24);
+            ctx.fillStyle = '#fffde0'; ctx.beginPath(); ctx.arc(21.5, -7.5, 2, 0, Math.PI*2); ctx.arc(21.5, 7.5, 2, 0, Math.PI*2); ctx.fill();
+            break;
+        }
+        case 'porsche_911_gt3_rs_992': {
+            drawWheels(15, -15, 14.2, 8.2, 5.6);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(21, -7); ctx.lineTo(22.5, -5); ctx.lineTo(22.5, 5); ctx.lineTo(21, 7);
+            ctx.lineTo(13, 11.5); ctx.lineTo(-15, 14.2); ctx.lineTo(-23, 12.5); ctx.lineTo(-23, -12.5);
+            ctx.lineTo(-15, -14.2); ctx.lineTo(13, -11.5); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // NACA-воздухозаборники на капоте
+            ctx.fillStyle = '#111'; ctx.fillRect(12, -4, 4, 1.8); ctx.fillRect(12, 2.2, 4, 1.8);
+            // Чёрная крыша и стёкла
+            drawGlass(5, -7.5, 8, 15, 2);
+            ctx.fillStyle = '#111'; ctx.fillRect(-6, -7.5, 10, 15);
+            drawGlass(-14, -6.2, 7, 12.4, 1.5);
+
+            // Огромное «лебединое» крыло GT3 RS (шире кузова!)
+            ctx.fillStyle = '#141414';
+            ctx.fillRect(-28, -16.5, 4.5, 33);
+            ctx.fillStyle = '#222'; ctx.fillRect(-27.5, -15.5, 2, 31);
+            ctx.fillStyle = '#111'; ctx.fillRect(-24, -11, 3, 2.5); ctx.fillRect(-24, 8.5, 3, 2.5);
+            // Фары
+            ctx.fillStyle = '#e8f4ff'; ctx.beginPath(); ctx.arc(19.5, -7.5, 2, 0, Math.PI*2); ctx.arc(19.5, 7.5, 2, 0, Math.PI*2); ctx.fill();
+            break;
+        }
+        case 'porsche_taycan_turbo_s': {
+            drawWheels(16, -15, 13.5, 8, 5.2);
+            // 4-дверный лифтбек
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(21, -11.5); ctx.lineTo(26, -8); ctx.lineTo(26, 8); ctx.lineTo(21, 11.5);
+            ctx.lineTo(-24, 12.5); ctx.lineTo(-25, 8); ctx.lineTo(-25, -8); ctx.lineTo(-24, -12.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Огромная панорамная стеклянная крыша
+            ctx.fillStyle = '#121c24';
+            ctx.beginPath(); ctx.roundRect(-19, -8.5, 27, 17, 3); ctx.fill();
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(-10, -8.5, 2.5, 17); ctx.fillRect(-1, -8.5, 2, 17);
+
+            // Узкие матричные фары + вертикальные воздушные завесы
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(22, -9.5, 2.5, 2); ctx.fillRect(22, 7.5, 2.5, 2);
+            ctx.fillStyle = '#111'; ctx.fillRect(22.5, -6.5, 2, 3); ctx.fillRect(22.5, 3.5, 2, 3);
+            // Полоса фонарей сзади
+            ctx.fillStyle = '#ff1e1e'; ctx.fillRect(-25.5, -9.5, 2, 19);
+            break;
+        }
+
+        // ==================== AUDI ====================
+        case 'audi_quattro_s1': {
+            // Короткий широченный ралли-монстр
+            drawWheels(12.5, -12.5, 14.5, 8.5, 6.2);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.roundRect(-17, -13, 35, 26, 2.5);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.stroke();
+
+            // Огромное переднее аэродинамическое крыло S1
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(20, -15.5, 7, 31);
+            ctx.fillStyle = '#2b2b2b'; ctx.fillRect(22.5, -14.5, 3, 29);
+            // Огромное заднее двухэтажное крыло S1
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(-27, -16.5, 8, 33);
+            ctx.fillStyle = '#2e2e2e'; ctx.fillRect(-25.5, -15.5, 3, 31);
+            ctx.fillStyle = '#181818'; ctx.fillRect(-21, -14.5, 3, 29);
+
+            // Спортивные полосы Audi Sport
+            ctx.fillStyle = '#333'; ctx.fillRect(-16, -3, 32, 2);
+            ctx.fillStyle = '#c0392b'; ctx.fillRect(-16, -6, 32, 2);
+            ctx.fillStyle = '#777'; ctx.fillRect(-16, 5, 32, 2);
+
+            // Боксовая кабина и решётка с 4 кольцами
+            drawGlass(-2, -9.5, 10, 19, 1);
+            ctx.fillStyle = '#111'; ctx.fillRect(16, -7, 2.5, 14);
+            ctx.fillStyle = '#ddd';
+            ctx.beginPath(); ctx.arc(17.5, -2, 1.5, 0, Math.PI*2); ctx.arc(17.5, 2, 1.5, 0, Math.PI*2); ctx.fill();
+            // Прямоугольные фары
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(15.5, -11.5, 2.5, 2.5); ctx.fillRect(15.5, 9, 2.5, 2.5);
+            break;
+        }
+        case 'audi_rs2_avant': {
+            drawWheels(15, -15, 12.8, 7.8, 5);
+            // Боксовый универсал 90-х
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.roundRect(-24, -11.5, 48, 23, 2.5);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Длинная крыша универсала + рейлинги
+            ctx.fillStyle = '#9aa0a6';
+            ctx.fillRect(-21, -8.8, 26, 1.6); ctx.fillRect(-21, 7.2, 26, 1.6);
+            ctx.fillStyle = '#141c22';
+            ctx.fillRect(-21, -7.5, 26, 15);
+            drawGlass(4, -7.5, 8, 15, 1);
+            // Поперечины крыши
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(-11, -7.5, 2.5, 15); ctx.fillRect(-2, -7.5, 2, 15);
+
+            // Тёмный низ кузова и расширенные арки
+            ctx.fillStyle = '#222'; ctx.fillRect(-22, -12.2, 44, 1.6); ctx.fillRect(-22, 10.6, 44, 1.6);
+            // Фары, решётка, задний фонарь во всю ширину
+            ctx.fillStyle = '#111'; ctx.fillRect(22.5, -5, 2, 10);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(20.5, -9, 2.5, 2.2); ctx.fillRect(20.5, 6.8, 2.5, 2.2);
+            ctx.fillStyle = '#b81d1d'; ctx.fillRect(-24.5, -9.5, 1.8, 19);
+            break;
+        }
+        case 'audi_tt_rs': {
+            drawWheels(14, -14, 12.8, 7.8, 5.2);
+            // Округлый «купол» TT
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(21, -9);
+            ctx.quadraticCurveTo(24.5, -5, 24.5, 0);
+            ctx.quadraticCurveTo(24.5, 5, 21, 9);
+            ctx.lineTo(-19, 12);
+            ctx.quadraticCurveTo(-22, 6, -22, 0);
+            ctx.quadraticCurveTo(-22, -6, -19, -12);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Округлая кабина
+            ctx.fillStyle = '#141c24';
+            ctx.beginPath(); ctx.ellipse(-2, 0, 11, 8.2, 0, 0, Math.PI*2); ctx.fill();
+            drawGlass(2, -7.5, 6, 15, 3);
+
+            // Заднее антикрыло TT RS + решётка Singleframe
+            ctx.fillStyle = '#1c1c1c'; ctx.fillRect(-24.5, -11.5, 3.5, 23);
+            ctx.fillStyle = '#111'; ctx.fillRect(22.5, -5.5, 2, 11);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(20.5, -9, 2, 2); ctx.fillRect(20.5, 7, 2, 2);
+            ctx.fillStyle = '#ff2222'; ctx.fillRect(-21.5, -9.5, 2, 3.5); ctx.fillRect(-21.5, 6, 2, 3.5);
+            break;
+        }
+        case 'audi_r8_v10': {
+            drawWheels(16, -15, 14.2, 8.2, 5.6);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(19, -11); ctx.lineTo(25, -7); ctx.lineTo(25, 7); ctx.lineTo(19, 11);
+            ctx.lineTo(-22, 12.5); ctx.lineTo(-23, 8); ctx.lineTo(-23, -8); ctx.lineTo(-22, -12.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Тёмные Sideblades R8 за дверями
+            ctx.fillStyle = '#151515';
+            ctx.fillRect(-10, -12.8, 13, 2.8); ctx.fillRect(-10, 10, 13, 2.8);
+
+            // Низкая кабина
+            drawGlass(-1, -7.2, 9, 14.4, 2);
+            ctx.fillStyle = '#12181e'; ctx.fillRect(-5, -7, 4, 14);
+
+            // Большая решётка Singleframe + сплиттер
+            ctx.fillStyle = '#111'; ctx.fillRect(23.5, -6.5, 2, 13);
+            ctx.fillStyle = '#1a1a1a'; ctx.fillRect(24, -10, 2, 20);
+
+            // Задняя сетка мотора и антикрыло
+            ctx.fillStyle = '#181818'; ctx.fillRect(-21, -8.5, 8, 17);
+            ctx.strokeStyle = '#444'; ctx.lineWidth = 0.7;
+            for (let rx = -19.5; rx <= -14; rx += 2.5) {
+                ctx.beginPath(); ctx.moveTo(rx, -8); ctx.lineTo(rx, 8); ctx.stroke();
+            }
+            ctx.fillStyle = '#181818'; ctx.fillRect(-24.5, -11, 3, 22);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(20, -10.5, 2.5, 2); ctx.fillRect(20, 8.5, 2.5, 2);
+            break;
+        }
+        case 'audi_rs6_avant': {
+            drawWheels(16, -15, 13.6, 8.2, 5.4);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(21, -11.5); ctx.lineTo(26, -8); ctx.lineTo(26, 8); ctx.lineTo(21, 11.5);
+            ctx.lineTo(-25, 12.5); ctx.lineTo(-26, 8); ctx.lineTo(-26, -8); ctx.lineTo(-25, -12.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Длинная крыша с рейлингами
+            ctx.fillStyle = '#888'; ctx.fillRect(-23, -9, 28, 1.4); ctx.fillRect(-23, 7.6, 28, 1.4);
+            ctx.fillStyle = '#121b22'; ctx.fillRect(-23, -7.8, 29, 15.6);
+            drawGlass(6, -7.8, 8, 15.6, 1.5);
+            ctx.fillStyle = bodyColor; ctx.fillRect(-4, -7.8, 2.5, 15.6);
+
+            // Спойлер над задним стеклом + соты решётки
+            ctx.fillStyle = '#1a1a1a'; ctx.fillRect(-27.5, -11, 2.5, 22);
+            ctx.fillStyle = '#111'; ctx.fillRect(24.5, -6.5, 2, 13);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(22, -10, 2.5, 2); ctx.fillRect(22, 8, 2.5, 2);
+            ctx.fillStyle = '#ff2222'; ctx.fillRect(-25, -10.5, 2, 21);
+            break;
+        }
+
+        // ==================== FORD ====================
+        case 'ford_mustang_boss_429': {
+            drawWheels(16, -15, 13.2, 8, 5.5);
+            // Классический фастбэк 1970
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(23, -11.5); ctx.lineTo(26.5, -8); ctx.lineTo(26.5, 8); ctx.lineTo(23, 11.5);
+            ctx.lineTo(-24, 12.5); ctx.lineTo(-25, 8); ctx.lineTo(-25, -8); ctx.lineTo(-24, -12.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Двойные чёрные полосы Boss 429
+            ctx.fillStyle = '#111';
+            ctx.fillRect(-24.5, -4.2, 50, 3); ctx.fillRect(-24.5, 1.2, 50, 3);
+
+            // Большой воздухозаборник на капоте
+            ctx.fillStyle = '#181818';
+            ctx.beginPath(); ctx.roundRect(9, -4, 9, 8, 1.5); ctx.fill();
+            ctx.fillStyle = '#333'; ctx.fillRect(10, -3, 7, 2);
+
+            // Фастбэк-стекло сзади
+            ctx.fillStyle = '#141c22';
+            ctx.beginPath(); ctx.moveTo(2, -8); ctx.lineTo(-16, -5.5); ctx.lineTo(-16, 5.5); ctx.lineTo(2, 8); ctx.closePath(); ctx.fill();
+            drawGlass(2, -8, 4, 16, 1);
+
+            // Короткий спойлер и передняя решётка
+            ctx.fillStyle = '#181818'; ctx.fillRect(-26.5, -11.5, 3, 23);
+            ctx.fillStyle = '#111'; ctx.fillRect(25.5, -6.5, 1.8, 13);
+            ctx.fillStyle = '#fffde0';
+            ctx.beginPath(); ctx.arc(24.5, -9, 2, 0, Math.PI*2); ctx.arc(24.5, 9, 2, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#ff2222'; ctx.fillRect(-23.5, -9.5, 2, 3.5); ctx.fillRect(-23.5, 6, 2, 3.5);
+            break;
+        }
+        case 'ford_sierra_rs500': {
+            drawWheels(15, -14, 12.8, 7.8, 5);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.roundRect(-23, -11.5, 46, 23, 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Знаменитое двухэтажное крыло Sierra RS500
+            ctx.fillStyle = '#181818';
+            ctx.fillRect(-27, -13.5, 4, 27);
+            ctx.fillRect(-22.5, -12, 3, 24);
+            ctx.fillStyle = '#2a2a2a'; ctx.fillRect(-26.5, -12.5, 2, 25);
+
+            // Кабина 4-дверного хэтча
+            drawGlass(4, -8.5, 9, 17, 1.2);
+            ctx.fillStyle = bodyColor; ctx.fillRect(-2, -8.5, 3, 17);
+            ctx.fillStyle = '#141c22'; ctx.fillRect(-13, -8, 11, 16);
+            drawGlass(-20, -7.5, 7, 15, 1.2);
+
+            // Двухэтажная решётка и вентиляция капота
+            ctx.fillStyle = '#181818'; ctx.fillRect(23, -8, 2.5, 16);
+            ctx.fillStyle = '#111';
+            ctx.fillRect(11, -3.5, 4, 1.5); ctx.fillRect(11, -1, 4, 1.5);
+            ctx.fillRect(11, 1, 4, 1.5); ctx.fillRect(11, 3.5, 4, 1.5);
+            // Синие полосы RS500
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillRect(-22, -11.8, 43, 1.5); ctx.fillRect(-22, 10.3, 43, 1.5);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(21, -10.5, 2.5, 2.2); ctx.fillRect(21, 8.3, 2.5, 2.2);
+            break;
+        }
+        case 'ford_escort_rs_cosworth': {
+            drawWheels(14, -14, 12.8, 7.8, 5.2);
+            // Компактный 3-дверный хэтчбэк
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.roundRect(-19, -11.8, 40, 23.6, 3.5);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Гигантский «китовый хвост» Escort Cosworth
+            ctx.fillStyle = '#161616';
+            ctx.beginPath();
+            ctx.moveTo(-20, -14); ctx.lineTo(-26, -13); ctx.lineTo(-26, 13); ctx.lineTo(-20, 14);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#2c2c2c'; ctx.fillRect(-24.5, -12, 2.2, 24);
+            ctx.fillStyle = '#111'; ctx.fillRect(-21, -11, 2.5, 22); // нижний спойлер
+
+            // Кабина-хэтч
+            drawGlass(4, -8.2, 8, 16.4, 2);
+            ctx.fillStyle = '#121a20'; ctx.fillRect(-15, -8, 18, 16);
+            ctx.fillStyle = bodyColor; ctx.fillRect(-6, -8, 2.5, 16);
+
+            // Большие вентиляционные прорези и противотуманки
+            ctx.fillStyle = '#111';
+            ctx.fillRect(10, -4.5, 5, 1.8); ctx.fillRect(10, 2.7, 5, 1.8);
+            ctx.fillRect(19.5, -9, 2.5, 18);
+            ctx.fillStyle = '#fffde0';
+            ctx.beginPath(); ctx.arc(20.5, -5.5, 2, 0, Math.PI*2); ctx.arc(20.5, 5.5, 2, 0, Math.PI*2); ctx.fill();
+            break;
+        }
+        case 'ford_gt': {
+            drawWheels(17, -15, 14.2, 8.2, 5.6);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(18, -10); ctx.lineTo(26, -5.5); ctx.lineTo(26, 5.5); ctx.lineTo(18, 10);
+            ctx.lineTo(-24, 12.5); ctx.lineTo(-25, 7); ctx.lineTo(-25, -7); ctx.lineTo(-24, -12.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+
+            // Туннели за кабиной (flying buttresses)
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.fillRect(-24, -6.5, 16, 4); ctx.fillRect(-24, 2.5, 16, 4);
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(-24, -11.5, 16, 4.5); ctx.fillRect(-24, 7, 16, 4.5);
+            // Белые гоночные полосы
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-24, -5.5, 15, 1.5); ctx.fillRect(-24, 4, 15, 1.5);
+
+            // Каплевидная кабина
+            ctx.fillStyle = '#101820';
+            ctx.beginPath(); ctx.ellipse(-1, 0, 9, 6.8, 0, 0, Math.PI*2); ctx.fill();
+
+            // Узкий нос, фары, круглые задние фонари
+            ctx.fillStyle = '#111'; ctx.fillRect(25, -6, 1.8, 12);
+            ctx.fillStyle = '#fffde0'; ctx.fillRect(22.5, -8, 2, 1.8); ctx.fillRect(22.5, 6.2, 2, 1.8);
+            ctx.fillStyle = '#ff2222';
+            ctx.beginPath(); ctx.arc(-24.5, -6, 1.8, 0, Math.PI*2); ctx.arc(-24.5, 6, 1.8, 0, Math.PI*2); ctx.fill();
+            break;
+        }
+        case 'ford_f150_raptor_r': {
+            // Огромный пикап с большими внедорожными колёсами
+            drawWheels(17, -17, 15.5, 9.5, 6.8);
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.moveTo(23, -14.2); ctx.lineTo(27, -10); ctx.lineTo(27, 10); ctx.lineTo(23, 14.2);
+            ctx.lineTo(-27, 14.5); ctx.lineTo(-28, 10); ctx.lineTo(-28, -10); ctx.lineTo(-27, -14.5);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.stroke();
+
+            // Огромный грузовой кузов (bed) сзади
+            ctx.fillStyle = '#1c2024';
+            ctx.beginPath(); ctx.roundRect(-27, -11, 17, 22, 1.5); ctx.fill();
+            ctx.strokeStyle = '#444'; ctx.lineWidth = 0.9;
+            ctx.strokeRect(-25.5, -9.5, 14, 19);
+            for (let bx = -23; bx <= -13; bx += 3.5) {
+                ctx.beginPath(); ctx.moveTo(bx, -9); ctx.lineTo(bx, 9); ctx.stroke();
+            }
+            // Задний борт
+            ctx.fillStyle = bodyColor; ctx.fillRect(-28.5, -12, 2, 24);
+
+            // Двойная кабина (crew cab) с панорамной крышей
+            ctx.fillStyle = '#121b22';
+            ctx.beginPath(); ctx.roundRect(-9, -10.5, 15, 21, 2); ctx.fill();
+            ctx.fillStyle = bodyColor; ctx.fillRect(-3, -10.5, 2.5, 21);
+            drawGlass(4, -10, 5, 20, 1.5);
+
+            // Капот с жабрами и гигантская решётка FORD
+            ctx.fillStyle = '#111';
+            ctx.fillRect(10, -4.5, 9, 2); ctx.fillRect(10, 2.5, 9, 2);
+            ctx.fillStyle = '#151515'; ctx.fillRect(25.5, -9.5, 2.5, 19);
+            // Буквы FORD (упрощённо полосками)
+            ctx.fillStyle = '#ccc';
+            ctx.fillRect(26, -6, 1.5, 3); ctx.fillRect(26, -1.5, 1.5, 3); ctx.fillRect(26, 3, 1.5, 3);
+            // Расширенные арки и передние фары
+            ctx.fillStyle = '#111'; ctx.fillRect(23.5, -11.5, 2, 2.5); ctx.fillRect(23.5, 9, 2, 2.5);
+            ctx.fillStyle = '#ff2222'; ctx.fillRect(-28.5, -12.5, 1.8, 4); ctx.fillRect(-28.5, 8.5, 1.8, 4);
+            break;
+        }
+    }
+
+    // Повреждения на кузове у игрока
     if (isPlayer && player.health < 75) {
         ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.fillRect(-11, -9, 13, 18);
+        ctx.fillRect(-10, -8, 12, 16);
     }
     if (isPlayer && player.health < 40) {
         ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(2, -7, 11, 14);
+        ctx.fillRect(2, -6, 10, 12);
     }
-
-    ctx.fillStyle = isPlayer ? '#ffffff' : 'rgba(0,0,0,0.35)';
-    ctx.fillRect(-9, -2, 24, 4);
-
-    ctx.fillStyle = '#121820';
-    ctx.beginPath();
-    ctx.ellipse(4, 0, 8, 5.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#1e1e1e';
-    ctx.fillRect(-26, -11, 4, 22);
 
     ctx.restore();
 }
@@ -1170,14 +1856,12 @@ function drawCar(x, y, angle, bodyColor, isPlayer = false, scale = 1) {
 function drawCarSelect() {
     uiRects = [];
 
-    // Фон
     const grad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
     grad.addColorStop(0, '#0d1117');
     grad.addColorStop(1, '#161b22');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    // Заголовок
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 26px Arial';
     ctx.textAlign = 'left';
@@ -1187,7 +1871,6 @@ function drawCarSelect() {
     ctx.font = '13px Arial';
     ctx.fillText('←/→ марка • ↑/↓ модель • Enter — старт гонки • клик мышью тоже работает', 30, 58);
 
-    // Вкладки марок
     const tabW = 162;
     const tabH = 36;
     const tabGap = 10;
@@ -1216,7 +1899,6 @@ function drawCarSelect() {
     const brand = BRANDS[selectedBrandIdx];
     const brandCars = getBrandCars(brand);
 
-    // Список 5 моделей слева
     const listX = 30;
     const listY = 122;
     const cardW = 430;
@@ -1236,25 +1918,23 @@ function drawCarSelect() {
         ctx.fill();
         ctx.stroke();
 
-        // Мини-машина
-        drawCar(listX + 60, y + cardH / 2, 0, car.color, false, 0.9);
+        // Мини-моделька конкретной машины
+        drawCar(listX + 62, y + cardH / 2, 0, car.color, false, 0.82, car);
 
-        // Название и год
         ctx.textAlign = 'left';
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 15px Arial';
-        ctx.fillText(car.model, listX + 118, y + 28);
+        ctx.fillText(car.model, listX + 122, y + 28);
 
         ctx.fillStyle = '#8b949e';
         ctx.font = '12px Arial';
-        ctx.fillText(`${car.year} • ${car.carClass}`, listX + 118, y + 48);
+        ctx.fillText(`${car.year} • ${car.carClass}`, listX + 122, y + 48);
 
         ctx.fillStyle = '#ffdd44';
         ctx.font = 'bold 12px Arial';
-        ctx.fillText(`★ ${getCarRating(car)}/10`, listX + 118, y + 68);
+        ctx.fillText(`★ ${getCarRating(car)}/10`, listX + 122, y + 68);
     });
 
-    // Правая панель предпросмотра
     const prevX = 480;
     const prevY = 122;
     const prevW = 390;
@@ -1271,18 +1951,14 @@ function drawCarSelect() {
     const car = getSelectedCar();
     const rating = getCarRating(car);
 
-    // Большая машина в предпросмотре
-    ctx.save();
-    // Подсветка-подиум
+    // Подиум и большая индивидуальная моделька
     ctx.fillStyle = 'rgba(88, 166, 255, 0.08)';
     ctx.beginPath();
-    ctx.ellipse(prevX + prevW / 2, prevY + 88, 120, 52, 0, 0, Math.PI * 2);
+    ctx.ellipse(prevX + prevW / 2, prevY + 88, 125, 52, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
 
-    drawCar(prevX + prevW / 2, prevY + 88, 0, car.color, false, 2.3);
+    drawCar(prevX + prevW / 2, prevY + 88, 0, car.color, false, 2.05, car);
 
-    // Марка, модель, год
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 20px Arial';
@@ -1292,12 +1968,10 @@ function drawCarSelect() {
     ctx.font = '14px Arial';
     ctx.fillText(`${car.year} • ${car.carClass} • Привод: ${car.drive}`, prevX + prevW / 2, prevY + 190);
 
-    // Рейтинг
     ctx.fillStyle = '#ffdd44';
     ctx.font = 'bold 16px Arial';
     ctx.fillText(`Рейтинг: ★ ${rating} / 10`, prevX + prevW / 2, prevY + 216);
 
-    // Характеристики (полосы + цифры)
     const stats = [
         { label: 'Мощность', val: `${car.power} л.с.`, pct: Math.min(1, car.power / 780), color: '#ff7b72' },
         { label: 'Масса', val: `${car.weight} кг`, pct: Math.min(1, car.weight / 2800), color: '#79c0ff' },
@@ -1317,7 +1991,6 @@ function drawCarSelect() {
         ctx.font = 'bold 13px Arial';
         ctx.fillText(st.val, prevX + prevW - 20, y);
 
-        // полоса
         const barX = prevX + 20;
         const barY = y + 7;
         const barW = prevW - 40;
@@ -1332,7 +2005,6 @@ function drawCarSelect() {
         ctx.fill();
     });
 
-    // Кнопка старта
     const btnX = 480;
     const btnY = 548;
     const btnW = 390;
@@ -1377,11 +2049,11 @@ function drawRace() {
 
     drawPickups();
 
-    // Соперники
+    // Соперники — каждый со своей моделькой
     aiCars.forEach(car => {
         if (car.wrecked) return;
         const p = pointAt(car.s, car.offset);
-        drawCar(p.x, p.y, p.angle, car.color, false, 1);
+        drawCar(p.x, p.y, p.angle, car.color, false, 1, car.model);
 
         ctx.save();
         ctx.translate(p.x, p.y - 24);
@@ -1398,7 +2070,7 @@ function drawRace() {
     if (!player.dead) {
         const blink = player.invulnerable > 0 && Math.floor(Date.now() / 90) % 2 === 0;
         if (!blink) {
-            drawCar(player.x, player.y, player.angle, player.color, true, 1);
+            drawCar(player.x, player.y, player.angle, player.color, true, 1, player.car);
 
             if (player.shieldTimer > 0) {
                 ctx.save();
@@ -1455,7 +2127,6 @@ function drawRace() {
     ctx.fillText(`Лучший круг: ${bestLapStr}`, 20, 56);
     ctx.fillText(`Очки: ${player.score}`, 180, 56);
 
-    // Информация о машине игрока
     ctx.fillStyle = '#aaddff';
     ctx.font = 'bold 12px Arial';
     ctx.fillText(`${player.car.brand} ${player.car.model} (${player.car.year})`, 20, 78);
@@ -1472,7 +2143,6 @@ function drawRace() {
         20, 118
     );
 
-    // HP
     ctx.fillStyle = '#444';
     ctx.fillRect(20, 128, 190, 13);
     const hpColor = player.health > 50 ? '#33dd66' : (player.health > 25 ? '#ffcc00' : '#ff3344');
@@ -1485,7 +2155,6 @@ function drawRace() {
     ctx.font = '12px Arial';
     ctx.fillText(`HP: ${Math.max(0, Math.round(player.health))}%`, 218, 139);
 
-    // Нитро
     ctx.fillStyle = '#333';
     ctx.fillRect(20, 148, 190, 13);
     ctx.fillStyle = player.nitroActive ? '#ffffff' : '#00c8ff';
@@ -1499,7 +2168,7 @@ function drawRace() {
     ctx.font = '11px Arial';
     ctx.fillText('WASD/←→ руль • Space/Shift нитро • R рестарт • M/Esc гараж', 20, 178);
 
-    // === ТАБЛИЦА ПОЗИЦИЙ СПРАВА ===
+    // Таблица позиций
     const standings = getStandings();
     const lbX = WIDTH - 160;
     const lbY = 10;
@@ -1527,7 +2196,6 @@ function drawRace() {
         ctx.fill();
     });
 
-    // Обратный отсчёт
     if (raceState === 'COUNTDOWN') {
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
