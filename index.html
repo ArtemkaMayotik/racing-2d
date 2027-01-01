@@ -2,11 +2,231 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Racing 2D</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+        body {
+            display: block;
+        }
+        #game {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+        }
+
+        /* === ПАНЕЛЬ НИКА: КРУПНАЯ, ВИДНАЯ, СВЕРХУ ПО ЦЕНТРУ === */
+        #nickPanel {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            background: rgba(10, 20, 40, 0.85);
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 14px;
+            font: bold 20px Arial, sans-serif;
+            letter-spacing: 0.5px;
+            border: 3px solid #2e86ff;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7),
+                        0 0 0 1px rgba(46, 134, 255, 0.4) inset;
+            backdrop-filter: blur(8px);
+        }
+        #nickPanel .nick-label {
+            color: #7fc4ff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+        }
+        #nickInput {
+            width: 200px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font: bold 20px Arial, sans-serif;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        #nickInput::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        #nickInput:focus {
+            border-color: #ffd633;
+            background: rgba(255, 255, 255, 0.25);
+        }
+        #nickSave {
+            background: linear-gradient(180deg, #4a9aff, #2e6fff);
+            border: 2px solid #2e6fff;
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 16px;
+            font: bold 18px Arial, sans-serif;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            transition: transform 0.1s, filter 0.15s;
+        }
+        #nickSave:hover {
+            filter: brightness(1.15);
+        }
+        #nickSave:active {
+            transform: translateY(1px);
+        }
+    </style>
 </head>
 <body>
-    <canvas id="game" width="900" height="600"></canvas>
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <div id="nickPanel">
+        <span class="nick-label">👤 НИК:</span>
+        <input id="nickInput" type="text" maxlength="16" placeholder="Введи ник" autocomplete="off" spellcheck="false">
+        <button id="nickSave">OK</button>
+    </div>
+
+    <script>
+        // === ПОДГОНКА РАЗРЕШЕНИЯ КАНВАСА ПОД ОКНО (ДО ЗАГРУЗКИ game.js) ===
+        // Меню в game.js рассчитано примерно на ширину 1200px,
+        // поэтому держим внутреннюю ширину >= 1280 и высоту >= 650.
+        (function () {
+            const c = document.getElementById('game');
+            const aspect = (window.innerWidth && window.innerHeight)
+                ? window.innerWidth / window.innerHeight
+                : 16 / 9;
+
+            let w = 1280;
+            let h = Math.round(w / aspect);
+
+            if (h < 650) {
+                h = 650;
+                w = Math.round(h * aspect);
+            }
+
+            c.width = w;
+            c.height = h;
+        })();
+    </script>
+
     <script src="game.js"></script>
+    <script>
+        // === НИКНЕЙМ ===
+        (function () {
+            const KEY = 'racing2d_nickname';
+            const input = document.getElementById('nickInput');
+            const saveBtn = document.getElementById('nickSave');
+            const canvas = document.getElementById('game');
+            const panel = document.getElementById('nickPanel');
+
+            function getSavedNick() {
+                try {
+                    return localStorage.getItem(KEY) || 'Игрок';
+                } catch (e) {
+                    return 'Игрок';
+                }
+            }
+
+            function applyNick(nick) {
+                try { localStorage.setItem(KEY, nick); } catch (e) {}
+                if (typeof player !== 'undefined') {
+                    player.name = nick;
+                }
+                window.dispatchEvent(new CustomEvent('nickchange', { detail: nick }));
+            }
+
+            function saveNick() {
+                let v = input.value.trim();
+                if (!v) v = 'Игрок';
+                if (v.length > 16) v = v.slice(0, 16);
+                input.value = v;
+                applyNick(v);
+            }
+
+            input.value = getSavedNick();
+            applyNick(input.value);
+
+            saveBtn.addEventListener('click', saveNick);
+
+            // Пока печатаешь ник — буквы не должны управлять машиной/меню
+            input.addEventListener('keydown', function (e) {
+                e.stopPropagation();
+                if (e.code === 'Enter') {
+                    saveNick();
+                    input.blur();
+                }
+            });
+            input.addEventListener('keyup', function (e) {
+                e.stopPropagation();
+            });
+
+            // Клик по канвасу снимает фокус — управление возвращается игре
+            canvas.addEventListener('click', function () {
+                input.blur();
+            });
+
+            // Клавиша F — полноэкранный режим браузера
+            window.addEventListener('keydown', function (e) {
+                if (e.code === 'KeyF') {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen?.();
+                    } else {
+                        document.exitFullscreen?.();
+                    }
+                }
+            });
+
+            // === ПАНЕЛЬ НИКА ВИДНА ТОЛЬКО В ГЛАВНОМ МЕНЮ ===
+            function getGameScreen() {
+                try {
+                    if (typeof gameScreen !== 'undefined' && gameScreen) {
+                        return gameScreen;
+                    }
+                } catch (e) {}
+                return 'MAIN_MENU';
+            }
+
+            let panelShown = null;
+
+            function updatePanelVisibility() {
+                const screen = getGameScreen();
+                const shouldShow = (screen === 'MAIN_MENU');
+
+                if (shouldShow !== panelShown) {
+                    panelShown = shouldShow;
+                    panel.style.display = shouldShow ? 'flex' : 'none';
+
+                    if (!shouldShow && document.activeElement === input) {
+                        input.blur();
+                    }
+                }
+
+                requestAnimationFrame(updatePanelVisibility);
+            }
+
+            (function initPanelVisibility() {
+                const screen = getGameScreen();
+                panelShown = (screen === 'MAIN_MENU');
+                panel.style.display = panelShown ? 'flex' : 'none';
+            })();
+
+            requestAnimationFrame(updatePanelVisibility);
+        })();
+    </script>
 </body>
 </html>
